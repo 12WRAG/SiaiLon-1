@@ -1,0 +1,31 @@
+Hardware : NVIDIA GeForce RTX 5060 Laptop GPU (6.9/7.9 GiB VRAM, 21.2/23.5 GiB RAM, cc 12.0) [estimated (run `ruskin bench` to calibrate)]
+Model    : arch=qwen4exp, 40 layers (40 accesses), hidden=2048 (stream=8192), 256 experts top-8
+Footprint: total=33.60 GiB | experts=18.16 GiB | dense=1.14 GiB | head=0.39 GiB | PLE=13.11 GiB
+Disk     : 4.53 GiB/s expert reads, 104k scattered reads/s [measured on the model's drive]
+Plan [fast]: tier=nvme | slots=1223 (2.32 GiB) | dense_offload=False | precision=bf16 | opt_cpu=False
+  Memory : est VRAM ~6.0 GiB | est RAM ~16.5 GiB | act=cpu:int4 (recompute_mids=True) | host_cache=7.8 GiB | PLE=192MiB-cache
+  Step   : target ~16384 tok/step (micro=2048, moe_chunk=8192) | bwd_topk=64 fwd_topm=128 train_topk=6 sel_bp=0.5
+  Est    : ~1033 tok/s (pipeline model; bottleneck=gpu, ~2 GiB/step NVMe)
+Dataset  : 793 train (mean 58 tok, loss_on=all_assistant), 13 eval | 282 ex/step (~16391 tok/step) x 6 steps
+Estimate : ~1m 35s wall time | est SSD reads ~11 GiB
+model built in 3.3s, VRAM 1.53 GiB, LoRA params 9.2M
+note: reserving +0.26 GiB headroom for long-sequence steps (worst step ~18842 tok vs planned 16384 tok; effective reserve 3.16 GiB)
+host tier: 4081 slots (7.8 GiB pinned, 15.9 layers)
+mixer results kept for the backward: 0/40 layers (fp8)
+expert pool: 1129/10240 slots (2.14 GiB)
+running step-0 eval on 13 examples (first run compiles Triton kernels once)...
+Detected NVIDIA Blackwell (sm120) with Triton 3.8.0. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+eval  step 0 | loss 3.5896 | acc 52.7% | exact 0.0% | 16.5s
+step 1/6 loss 3.0449 tok 16499 27.1s 610 tok/s h2d 22.3GiB hit 0.98 vram 5.47GiB anon 18.3GiB act 5.3/7.1GiB disk 14.1GiB (4.35GiB/s)
+step 2/6 loss 3.0569 tok 16241 16.1s 1010 tok/s h2d 11.8GiB hit 0.98 vram 5.62GiB anon 19.3GiB act 5.2/7.1GiB disk 7.1GiB (3.98GiB/s)
+Calibrated ETA (from steady-state step 2): ~1m 04s remaining (1010 tok/s vs est 1033 tok/s)
+step 3/6 loss 2.8750 tok 13353 13.2s 1010 tok/s h2d 11.8GiB hit 0.98 vram 5.41GiB anon 19.4GiB act 4.4/7.1GiB disk 3.1GiB (3.68GiB/s)
+step 4/6 loss 2.7001 tok 16681 17.4s 959 tok/s h2d 11.8GiB hit 0.98 vram 5.51GiB anon 20.3GiB act 5.4/7.1GiB disk 3.1GiB (3.57GiB/s)
+step 5/6 loss 2.7123 tok 16189 30.4s 532 tok/s h2d 11.8GiB hit 0.98 vram 5.42GiB anon 20.3GiB act 5.2/7.1GiB disk 3.1GiB (2.02GiB/s)
+step 6/6 loss 2.7699 tok 13223 18.6s 712 tok/s h2d 11.9GiB hit 0.98 vram 5.34GiB anon 20.3GiB act 4.4/7.1GiB disk 3.1GiB (3.45GiB/s)
+exporting adapter.gguf ...
+exported runs/smoke_v10_1/adapter.gguf: 222 adapted tensors, arch=qwen4exp, alpha=16.0, dtype=f32, 35.2 MiB
+
+Done in 3m 02s (step 6 | loss 2.7699 | 712 tok/s)
+  Sample: ruskin sample runs/smoke_v10_1 "Hello!" --compare
+  Serve:  ruskin serve --model /root/models/Qwen4-35B-A3B-Q4_K_M.gguf --lora smoke_v10_1=runs/smoke_v10_1/adapter.gguf
